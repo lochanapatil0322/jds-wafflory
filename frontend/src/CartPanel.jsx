@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useCart } from './CartContext'
 import { placeOrder } from './api'
 import { Link } from 'react-router-dom'
+import { addToHistory } from './orderHistory'
 
 const PARCEL_CHARGE = 10
 const PICKUP_OPTIONS = [10, 15, 20, 30, 45, 60]
@@ -62,6 +63,23 @@ export default function CartPanel({ branch, onClose }) {
       } catch {
         // storage can be blocked in private mode; tracking still works by typing the details
       }
+      addToHistory({
+        id: order.id,
+        phone,
+        branchId: branch.id,
+        branchName: branch.name,
+        placedAt: order.created_at,
+        orderType,
+        total: order.total,
+        items: lines.map((l) => ({
+          itemId: l.itemId,
+          variantId: l.variantId,
+          name: l.name,
+          label: l.label,
+          price: l.price,
+          quantity: l.quantity,
+        })),
+      })
       setPlaced(order)
       clearCart()
     } catch (err) {

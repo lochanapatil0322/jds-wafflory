@@ -4,6 +4,8 @@ import { getBranches, getMenu } from './api'
 import { useCart } from './CartContext'
 import CartPanel from './CartPanel'
 import FindUs, { ContactLinks } from './FindUs'
+import { useFavorites } from './useFavorites'
+import { readString, writeString } from './storage'
 
 // One big photo per category. To change a photo, save a new file with the same
 // name in frontend/public/images/
@@ -14,8 +16,11 @@ const CATEGORY_IMAGES = {
   'Strawberry Chocolate Glass': '/images/glass.jpg',
 }
 
+const FAVORITES_TAB = 'favorites'
+
 function App() {
   const { addLine, lines, itemCount, subtotal, clearCart } = useCart()
+  const { ids: favoriteIds, isFavorite, toggle } = useFavorites()
   const [branches, setBranches] = useState([])
   const [branchId, setBranchId] = useState(null)
   const [menu, setMenu] = useState(null)
@@ -27,7 +32,10 @@ function App() {
     getBranches()
       .then((data) => {
         setBranches(data)
-        if (data.length > 0) setBranchId(data[0].id)
+        if (data.length > 0) {
+          const saved = Number(readString('branchId'))
+          setBranchId(data.some((b) => b.id === saved) ? saved : data[0].id)
+        }
       })
       .catch(() => setError('Could not load the branches. Is the backend running?'))
   }, [])
@@ -59,11 +67,30 @@ function App() {
     }
     clearCart()
     setBranchId(id)
+    writeString('branchId', String(id))
   }
 
-  const category = menu?.categories.find((c) => c.id === activeCategory)
-  const currentBranch = branches.find((b) => b.id === branchId)
+  // Favourites are shown as one extra "category" made of the saved items
+  const allItems = menu ? menu.categories.flatMap((c) => c.items) : []
+  const favoriteItems = allItems.filter((i) => favoriteIds.includes(i.id))
 
+  const category =
+    activeCategory === FAVORITES_TAB
+      ? { id: FAVORITES_TAB, name: 'Your favorites', items: favoriteItems }
+      : menu?.categories.find((c) => c.id === activeCategory)
+  const currentBranch = branches.find((b) => b.id === branchId)
+  const openFavorites = () => {
+    setActiveCategory(FAVORITES_TAB)
+    // wait a moment for the list to appear, then scroll to it
+    setTimeout(
+      () =>
+        document
+          .getElementById('favorites-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      80,
+    )
+  }
+  const closeFavorites = () => setActiveCategory(menu?.categories[0]?.id ?? null)
   return (
     <div className="relative isolate min-h-screen">
       {/* Photo background, fixed so it stays while you scroll */}
@@ -76,13 +103,13 @@ function App() {
         <div className="absolute inset-0 bg-amber-950/45" />
       </div>
 
-             {/* Contact links in the top right corner */}
+      {/* Contact links in the top right corner */}
       <div className="flex justify-end px-4 pt-3">
         <ContactLinks />
       </div>
 
       {/* Header */}
-        <header className="px-4 pb-4 pt-2 text-center">
+      <header className="px-4 pb-4 pt-2 text-center">
         <img
           src="/images/logo.jpg"
           alt="JD's Wafflory logo"
@@ -92,12 +119,26 @@ function App() {
         <p className="mt-1 text-sm font-semibold tracking-widest text-orange-300">
           CRISP • WARM • PERFECT
         </p>
-        <Link
-          to="/track"
-          className="mt-3 inline-block rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30"
-        >
-          Track my order
-        </Link>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          <Link
+            to="/track"
+            className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30"
+          >
+            Track my order
+          </Link>
+          <button
+            onClick={openFavorites}
+            className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30"
+          >
+            ❤️ Favorites{favoriteItems.length > 0 && ` (${favoriteItems.length})`}
+          </button>
+          <Link
+            to="/my-orders"
+            className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30"
+          >
+            🧾 My orders
+          </Link>
+        </div>
       </header>
 
       <main className={`mx-auto max-w-5xl px-4 ${itemCount > 0 ? 'pb-28' : 'pb-16'}`}>
@@ -105,10 +146,9 @@ function App() {
           <p className="mt-4 rounded-xl bg-red-100/90 p-3 text-center text-red-800">{error}</p>
         )}
 
-                <FindUs branches={branches} />
+        <FindUs branches={branches} />
 
         {/* Branch picker */}
-    
         <div className="mt-4 grid grid-cols-2 gap-3">
           {branches.map((b) => (
             <button
@@ -143,7 +183,7 @@ function App() {
           </p>
         )}
 
-        {/* Category tabs */}
+        {/* Category tabs, with the favourites tab at the end */}
         {menu && (
           <div className="mt-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {menu.categories.map((c) => (
@@ -159,6 +199,7 @@ function App() {
                 {c.name}
               </button>
             ))}
+
           </div>
         )}
 
@@ -176,14 +217,35 @@ function App() {
           </div>
         )}
 
+        {category?.id === FAVORITES_TAB && (
+          <div
+            id="favorites-card"
+            className="mx-auto mt-4 max-w-md scroll-mt-4 rounded-3xl bg-white/80 p-4 text-center shadow-2xl backdrop-blur-md"
+          >
+            <h2 className="text-xl font-bold text-amber-950">❤️ Your favorites</h2>
+            <p className="mt-1 text-sm text-amber-900">
+              {favoriteItems.length === 0
+                ? 'No favorites yet. Tap the heart on any item to save it here.'
+                : 'Saved on this phone. Tap the heart again to remove an item.'}
+            </p>
+            <button
+              onClick={closeFavorites}
+              className="mt-3 rounded-full bg-orange-500 px-4 py-1.5 text-sm font-bold text-white hover:bg-orange-600"
+            >
+              ← Back to the menu
+            </button>
+          </div>
+        )}
+
         {menu?.is_open && (
           <p className="mt-3 text-sm text-amber-100">Tap a price to add it to your cart.</p>
         )}
 
-        {/* Items, with no photo on each card */}
+        {/* Items */}
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {category?.items.map((item) => {
             const canOrder = menu.is_open && item.is_available
+            const favorite = isFavorite(item.id)
             return (
               <div
                 key={item.id}
@@ -209,11 +271,22 @@ function App() {
                     >
                       {item.name}
                     </h3>
-                    {!item.is_available && (
-                      <span className="shrink-0 rounded bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">
-                        Sold out
-                      </span>
-                    )}
+                    <div className="flex shrink-0 items-center gap-2">
+                      {!item.is_available && (
+                        <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">
+                          Sold out
+                        </span>
+                      )}
+                      <button
+                        onClick={() => toggle(item.id)}
+                        aria-pressed={favorite}
+                        aria-label={favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
+                        title={favorite ? 'Remove from favorites' : 'Add to favorites'}
+                        className="rounded-full p-1 text-xl leading-none transition hover:scale-110"
+                      >
+                        {favorite ? '❤️' : '🤍'}
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {item.variants.map((v) => {
@@ -253,7 +326,6 @@ function App() {
         {!menu && !error && <p className="mt-8 text-center text-amber-50">Loading menu...</p>}
 
         <p className="mt-8 text-center text-sm text-amber-100">Parcel charge: ₹10 extra per order</p>
-
       </main>
 
       {/* Cart bar at the bottom */}

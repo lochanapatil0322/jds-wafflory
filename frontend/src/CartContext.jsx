@@ -26,13 +26,13 @@ export function CartProvider({ children }) {
     )
 
   const clearCart = () => setLines([])
-
+  const replaceLines = (newLines) => setLines(newLines)
   const itemCount = lines.reduce((sum, l) => sum + l.quantity, 0)
   const subtotal = lines.reduce((sum, l) => sum + l.quantity * l.price, 0)
 
   return (
     <CartContext.Provider
-      value={{ lines, addLine, changeQuantity, clearCart, itemCount, subtotal }}
+      value={{ lines, addLine, changeQuantity, clearCart, replaceLines, itemCount, subtotal }}
     >
       {children}
     </CartContext.Provider>

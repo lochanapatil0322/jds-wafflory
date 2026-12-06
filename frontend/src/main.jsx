@@ -7,6 +7,7 @@ import TrackPage from './TrackPage.jsx'
 import AdminPage from './AdminPage.jsx'
 import { CartProvider } from './CartContext.jsx'
 import { AuthProvider } from './AuthContext.jsx'
+import MyOrders from './MyOrders.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')).render(
           <Routes>
             <Route path="/" element={<App />} />
             <Route path="/track" element={<TrackPage />} />
+            <Route path="/my-orders" element={<MyOrders />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

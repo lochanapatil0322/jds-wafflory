@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getBranches, getMenu } from './api'
 import { useCart } from './CartContext'
 import CartPanel from './CartPanel'
+import FindUs, { ContactLinks } from './FindUs'
 
 // One big photo per category. To change a photo, save a new file with the same
 // name in frontend/public/images/
@@ -75,8 +76,13 @@ function App() {
         <div className="absolute inset-0 bg-amber-950/45" />
       </div>
 
+             {/* Contact links in the top right corner */}
+      <div className="flex justify-end px-4 pt-3">
+        <ContactLinks />
+      </div>
+
       {/* Header */}
-      <header className="px-4 pb-4 pt-8 text-center">
+        <header className="px-4 pb-4 pt-2 text-center">
         <img
           src="/images/logo.jpg"
           alt="JD's Wafflory logo"
@@ -99,7 +105,10 @@ function App() {
           <p className="mt-4 rounded-xl bg-red-100/90 p-3 text-center text-red-800">{error}</p>
         )}
 
+                <FindUs branches={branches} />
+
         {/* Branch picker */}
+    
         <div className="mt-4 grid grid-cols-2 gap-3">
           {branches.map((b) => (
             <button
@@ -244,6 +253,7 @@ function App() {
         {!menu && !error && <p className="mt-8 text-center text-amber-50">Loading menu...</p>}
 
         <p className="mt-8 text-center text-sm text-amber-100">Parcel charge: ₹10 extra per order</p>
+
       </main>
 
       {/* Cart bar at the bottom */}

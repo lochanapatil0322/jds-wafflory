@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from . import models  # noqa: F401
 from .config import settings
 from .database import Base, engine
-from .routers import admin, auth, menu, orders
+from .routers import admin, auth, menu, offers, orders
 
 Base.metadata.create_all(bind=engine)
 
@@ -51,7 +51,8 @@ app.include_router(menu.router)
 app.include_router(orders.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
-
+app.include_router(offers.router)
+app.include_router(offers.admin_router)
 
 @app.get("/")
 def home():

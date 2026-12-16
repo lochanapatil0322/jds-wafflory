@@ -1,7 +1,7 @@
 from datetime import date, datetime, time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # ---------- Menu ----------
@@ -160,4 +160,42 @@ class DailyReport(BaseModel):
     parcel_orders: int
     branches: list[BranchSales]
     top_items: list[TopItem]
-    
+
+
+
+class OfferOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    message: str
+    start_date: date
+    end_date: date
+    is_active: bool
+
+
+class OfferCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=2, max_length=60)
+    message: str = Field(min_length=2, max_length=200)
+    start_date: date
+    end_date: date
+
+    @model_validator(mode="after")
+    def check_dates(self):
+        if self.end_date < self.start_date:
+            raise ValueError("The end date cannot be before the start date.")
+        if (self.end_date - self.start_date).days > 366:
+            raise ValueError("An offer can run for at most one year.")
+        return self
+
+
+class OfferUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str | None = Field(default=None, min_length=2, max_length=60)
+    message: str | None = Field(default=None, min_length=2, max_length=200)
+    start_date: date | None = None
+    end_date: date | None = None
+    is_active: bool | None = None

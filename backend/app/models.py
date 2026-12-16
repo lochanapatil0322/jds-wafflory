@@ -1,5 +1,5 @@
-from datetime import datetime, time
-from sqlalchemy import ForeignKey, String, Integer, Boolean, Time, DateTime, UniqueConstraint
+from datetime import date, datetime, time
+from sqlalchemy import Date, ForeignKey, String, Integer, Boolean, Time, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -106,3 +106,14 @@ class OrderItem(Base):
     order: Mapped["Order"] = relationship(back_populates="items")
     item: Mapped["Item"] = relationship()
     variant: Mapped["ItemVariant"] = relationship()
+
+class Offer(Base):
+    __tablename__ = "offers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(60))
+    message: Mapped[str] = mapped_column(String(200))
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

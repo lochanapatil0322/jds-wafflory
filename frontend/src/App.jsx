@@ -6,6 +6,7 @@ import CartPanel from './CartPanel'
 import FindUs, { ContactLinks } from './FindUs'
 import { useFavorites } from './useFavorites'
 import { readString, writeString } from './storage'
+import OfferBanner from './OfferBanner'
 
 // One big photo per category. To change a photo, save a new file with the same
 // name in frontend/public/images/
@@ -147,6 +148,7 @@ function App() {
         )}
 
         <FindUs branches={branches} />
+        <OfferBanner />
 
         {/* Branch picker */}
         <div className="mt-4 grid grid-cols-2 gap-3">

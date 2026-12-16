@@ -86,3 +86,14 @@ export const markOrderPaid = (orderId) =>
      api.get('/admin/reports/daily', { params: { day } }).then((res) => res.data)
 
 export default api
+
+
+// ---------- Offers ----------
+export const getActiveOffers = () => api.get('/offers/active').then((res) => res.data)
+
+export const getAdminOffers = () => api.get('/admin/offers').then((res) => res.data)
+
+export const createOffer = (data) => api.post('/admin/offers', data).then((res) => res.data)
+
+export const updateOffer = (offerId, data) =>
+  api.patch(`/admin/offers/${offerId}`, data).then((res) => res.data)

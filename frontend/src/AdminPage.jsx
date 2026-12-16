@@ -4,11 +4,13 @@ import { getMe } from './api'
 import LiveOrders from './LiveOrders'
 import MenuManager from './MenuManager'
 import Reports from './Reports'
+import OffersManager from './OffersManager'
 
 const TABS = [
   { id: 'orders', label: 'Live Orders', roles: ['owner', 'staff'] },
   { id: 'menu', label: 'Menu', roles: ['owner', 'staff'] },
   { id: 'reports', label: 'Reports', roles: ['owner'] },
+  { id: 'offers', label: 'Offers', roles: ['owner'] },
 ]
 
 function LoginForm() {
@@ -162,6 +164,11 @@ function Dashboard() {
            {auth.role === 'owner' && (
              <div className={tab === 'reports' ? '' : 'hidden'}>
                <Reports />
+             </div>
+           )}
+            {auth.role === 'owner' && (
+             <div className={tab === 'offers' ? '' : 'hidden'}>
+               <OffersManager />
              </div>
            )}
          </main>

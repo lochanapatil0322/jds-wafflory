@@ -32,6 +32,7 @@ export default function OfferBanner() {
           key={o.id}
           className="relative rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 p-4 pr-10 shadow-lg"
         >
+          {o.image_url && <img src={o.image_url} alt={o.title} className="mb-2 w-full rounded-xl" />}
           <p className="text-lg font-extrabold text-white">🎉 {o.title}</p>
           <p className="mt-1 text-sm font-semibold text-amber-950">{o.message}</p>
           <p className="mt-1 text-xs font-semibold text-white/90">

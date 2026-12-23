@@ -7,6 +7,8 @@ import FindUs, { ContactLinks } from './FindUs'
 import { useFavorites } from './useFavorites'
 import { readString, writeString } from './storage'
 import OfferBanner from './OfferBanner'
+import api from './api'
+import { FeedbackModal } from './Feedback'
 
 // One big photo per category. To change a photo, save a new file with the same
 // name in frontend/public/images/
@@ -19,7 +21,12 @@ const CATEGORY_IMAGES = {
 
 const FAVORITES_TAB = 'favorites'
 
-function App() {
+function App({ onStaffLogin }) {
+  const [feedback, setFeedback] = useState(null)
+  const [ratings, setRatings] = useState({})
+  useEffect(() => {
+    if (!feedback) api.get('/feedback/ratings').then((r) => setRatings(r.data)).catch(() => {})
+  }, [feedback])
   const { addLine, lines, itemCount, subtotal, clearCart } = useCart()
   const { ids: favoriteIds, isFavorite, toggle } = useFavorites()
   const [branches, setBranches] = useState([])
@@ -139,6 +146,15 @@ function App() {
           >
             🧾 My orders
           </Link>
+          <button onClick={() => setFeedback({ kind: 'review' })} className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30">
+            ⭐ Reviews
+          </button>
+          <button onClick={() => setFeedback({ kind: 'complaint' })} className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30">
+            📮 Complaint box
+          </button>
+          <button onClick={onStaffLogin} className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold text-amber-50 backdrop-blur-md hover:bg-white/30">
+            🔑 Owner / staff login
+          </button>
         </div>
       </header>
 
@@ -290,6 +306,12 @@ function App() {
                       </button>
                     </div>
                   </div>
+                  <button
+                    onClick={() => setFeedback({ kind: 'review', item })}
+                    className="text-sm font-semibold text-orange-700"
+                  >
+                    {ratings[item.id] ? `★ ${ratings[item.id][0]} (${ratings[item.id][1]})` : '☆ Rate this'}
+                  </button>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {item.variants.map((v) => {
                       const inCart = lines.find((l) => l.variantId === v.id)
@@ -344,6 +366,8 @@ function App() {
           </button>
         </div>
       )}
+
+      {feedback && <FeedbackModal {...feedback} onClose={() => setFeedback(null)} />}
 
       {cartOpen && currentBranch && (
         <CartPanel branch={currentBranch} onClose={() => setCartOpen(false)} />

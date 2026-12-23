@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createOffer, getAdminOffers, updateOffer } from './api'
+import { createOffer, getAdminOffers, updateOffer, uploadBanner } from './api'
 
 const IDEAS = ['Diwali special', 'New Year treat', 'Christmas special', 'Holi special', 'Opening week', 'Weekend special']
 
@@ -217,6 +217,14 @@ export default function OffersManager() {
           const status = statusOf(o, today)
           return (
             <div key={o.id} className="rounded-2xl bg-white p-4 shadow-sm">
+              {o.image_url && <img src={o.image_url} alt="" className="mb-2 w-full rounded-xl" />}
+              <label className="mb-2 block text-sm font-semibold text-orange-700">
+                {o.image_url ? 'Change banner' : 'Upload banner'}
+                <input type="file" accept="image/*" className="block"
+                  onChange={(e) => e.target.files[0] &&
+                    uploadBanner(o.id, e.target.files[0]).then(load)
+                      .catch(() => setError('Could not upload the banner.'))} />
+              </label>
               <div className="flex items-start justify-between gap-2">
                 <p className="font-bold text-amber-950">{o.title}</p>
                 <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${status.style}`}>

@@ -28,7 +28,7 @@ api.interceptors.response.use(
       } catch {
         // storage can be blocked; nothing to clean up then
       }
-      window.location.assign('/admin')
+      window.location.assign('/')
     }
     return Promise.reject(error)
   },
@@ -97,3 +97,14 @@ export const createOffer = (data) => api.post('/admin/offers', data).then((res) 
 
 export const updateOffer = (offerId, data) =>
   api.patch(`/admin/offers/${offerId}`, data).then((res) => res.data)
+
+// Shrink the photo in the browser, then send it
+export const uploadBanner = async (offerId, file) => {
+  const img = await createImageBitmap(file)
+  const scale = Math.min(1, 1000 / Math.max(img.width, img.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = img.width * scale
+  canvas.height = img.height * scale
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+  return api.post(`/admin/offers/${offerId}/image`, { data: canvas.toDataURL('image/jpeg', 0.8) })
+}

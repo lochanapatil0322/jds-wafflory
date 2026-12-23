@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
@@ -54,6 +55,24 @@ def create_offer(
     db.commit()
     db.refresh(offer)
     return offer
+
+
+class BannerIn(BaseModel):
+    data: str = Field(max_length=700_000, pattern=r"^data:image/jpeg;base64,[A-Za-z0-9+/=]+$")
+
+
+@admin_router.post("/{offer_id}/image")
+def set_banner(
+    offer_id: int,
+    body: BannerIn,
+    user: models.User = Depends(require_roles("owner")),
+    db: Session = Depends(get_db),
+):
+    if db.get(models.Offer, offer_id) is None:
+        raise HTTPException(status_code=404, detail="Offer not found")
+    db.merge(models.OfferImage(offer_id=offer_id, data=body.data))
+    db.commit()
+    return {"ok": True}
 
 
 @admin_router.patch("/{offer_id}", response_model=schemas.OfferOut)

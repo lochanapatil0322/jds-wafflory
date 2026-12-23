@@ -117,3 +117,25 @@ class Offer(Base):
     end_date: Mapped[date] = mapped_column(Date)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(10))  # review / complaint
+    item_id: Mapped[int | None] = mapped_column(ForeignKey("items.id"), nullable=True)
+    stars: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    name: Mapped[str] = mapped_column(String(60))
+    phone: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    message: Mapped[str] = mapped_column(String(500), default="")
+    done: Mapped[bool] = mapped_column(Boolean, default=False)  # hidden review / solved complaint
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class OfferImage(Base):
+    __tablename__ = "offer_images"
+    offer_id: Mapped[int] = mapped_column(ForeignKey("offers.id"), primary_key=True)
+    data: Mapped[str] = mapped_column(String)
+
+
+Offer.image = relationship(OfferImage, uselist=False)
+Offer.image_url = property(lambda o: o.image.data if o.image else None)

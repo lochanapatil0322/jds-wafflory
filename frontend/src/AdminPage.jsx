@@ -5,8 +5,10 @@ import LiveOrders from './LiveOrders'
 import MenuManager from './MenuManager'
 import Reports from './Reports'
 import OffersManager from './OffersManager'
+import { Inbox } from './Feedback'
 
 const TABS = [
+  { id: 'feedback', label: 'Feedback', roles: ['owner', 'staff'] },
   { id: 'orders', label: 'Live Orders', roles: ['owner', 'staff'] },
   { id: 'menu', label: 'Menu', roles: ['owner', 'staff'] },
   { id: 'reports', label: 'Reports', roles: ['owner'] },
@@ -158,6 +160,7 @@ function Dashboard() {
            <div className={tab === 'orders' ? '' : 'hidden'}>
              <LiveOrders />
            </div>
+           {tab === 'feedback' && <Inbox role={auth.role} />}
            <div className={tab === 'menu' ? '' : 'hidden'}>
              <MenuManager />
            </div>

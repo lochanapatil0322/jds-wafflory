@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from . import models  # noqa: F401
 from .config import settings
 from .database import Base, engine
-from .routers import admin, auth, menu, offers, orders
+from .routers import admin, auth, feedback, menu, offers, orders
 
 Base.metadata.create_all(bind=engine)
 
@@ -47,6 +47,7 @@ async def number_too_large(request: Request, exc: OverflowError):
     return JSONResponse(status_code=422, content={"detail": "A number in the request is too large."})
 
 
+app.include_router(feedback.router)
 app.include_router(menu.router)
 app.include_router(orders.router)
 app.include_router(auth.router)

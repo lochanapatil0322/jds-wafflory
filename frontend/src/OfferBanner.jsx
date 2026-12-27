@@ -9,6 +9,7 @@ function untilText(value) {
 export default function OfferBanner() {
   const [offers, setOffers] = useState([])
   const [hidden, setHidden] = useState([])
+  const [big, setBig] = useState(null)
 
   useEffect(() => {
     let ignore = false
@@ -30,10 +31,12 @@ export default function OfferBanner() {
       {shown.map((o) => (
         <div
           key={o.id}
-          className="relative flex items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 p-3 pr-10 shadow-lg"
+          className="relative rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 p-3 pt-10 shadow-lg"
         >
           {o.image_url && (
-            <img src={o.image_url} alt={o.title} className="h-24 w-24 shrink-0 rounded-xl bg-white object-cover sm:h-28 sm:w-28" />
+            <button type="button" onClick={() => setBig(o)} className="mb-2 block w-full rounded-xl bg-white">
+              <img src={o.image_url} alt={o.title} className="mx-auto max-h-72 max-w-full rounded-xl object-contain" />
+            </button>
           )}
           <div className="min-w-0 break-words">
             <p className="text-lg font-extrabold text-white">🎉 {o.title}</p>
@@ -51,6 +54,12 @@ export default function OfferBanner() {
           </button>
         </div>
       ))}
+      {big && (
+        <button type="button" onClick={() => setBig(null)} aria-label="Close banner"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3">
+          <img src={big.image_url} alt={big.title} className="max-h-full max-w-full object-contain" />
+        </button>
+      )}
     </div>
   )
 }

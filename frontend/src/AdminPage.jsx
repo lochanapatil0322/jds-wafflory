@@ -108,7 +108,12 @@ function LoginForm() {
 
 function Dashboard() {
   const { auth, logout } = useAuth()
-  const [tab, setTab] = useState('orders')
+  // Stay on the same tab after a refresh
+  const [tab, setTab] = useState(() => {
+    const saved = sessionStorage.getItem('tab')
+    return TABS.some((t) => t.id === saved && t.roles.includes(auth.role)) ? saved : 'orders'
+  })
+  useEffect(() => sessionStorage.setItem('tab', tab), [tab])
   const tabs = TABS.filter((t) => t.roles.includes(auth.role))
 
   // Ask the server who we are. If the saved token is no longer valid (changed,

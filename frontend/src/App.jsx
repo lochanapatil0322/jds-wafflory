@@ -8,7 +8,7 @@ import { useFavorites } from './useFavorites'
 import { readString, writeString } from './storage'
 import OfferBanner from './OfferBanner'
 import api from './api'
-import { FeedbackModal } from './Feedback'
+import { FeedbackModal, ReviewWall } from './Feedback'
 
 // One big photo per category. To change a photo, save a new file with the same
 // name in frontend/public/images/
@@ -165,6 +165,7 @@ function App({ onStaffLogin }) {
 
         <FindUs branches={branches} />
         <OfferBanner />
+        <ReviewWall refresh={feedback} />
 
         {/* Branch picker */}
         <div className="mt-4 grid grid-cols-2 gap-3">

@@ -44,10 +44,14 @@ def send(data: FeedbackIn, db: Session = Depends(get_db)):
 
 
 @router.get("/feedback/reviews")
-def reviews(item_id: int | None = None, db: Session = Depends(get_db)):
-    q = db.query(F).filter(F.kind == "review", F.done.is_(False), F.item_id == item_id)
-    return [{"id": r.id, "name": r.name, "stars": r.stars, "message": r.message}
-            for r in q.order_by(F.id.desc()).limit(20)]
+def reviews(item_id: int | None = None, every: bool = False, db: Session = Depends(get_db)):
+    q = db.query(F).filter(F.kind == "review", F.done.is_(False))
+    if not every:
+        q = q.filter(F.item_id == item_id)
+    names = dict(db.query(models.Item.id, models.Item.name).all())
+    return [{"id": r.id, "name": r.name, "stars": r.stars, "message": r.message,
+             "item": names.get(r.item_id)}
+            for r in q.order_by(F.id.desc()).limit(500)]
 
 
 @router.get("/feedback/ratings")

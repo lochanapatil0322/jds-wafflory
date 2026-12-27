@@ -66,6 +66,29 @@ export function FeedbackModal({ kind, item, onClose }) {
   )
 }
 
+// All reviews the owner has not hidden, shown to every visitor
+export function ReviewWall({ refresh }) {
+  const [list, setList] = useState([])
+  useEffect(() => {
+    api.get('/feedback/reviews', { params: { every: true } })
+      .then((r) => setList(r.data)).catch(() => {})
+  }, [refresh])
+  if (!list.length) return null
+  return (
+    <section className="mt-4 rounded-2xl bg-white/90 p-4">
+      <h2 className="font-bold text-amber-950">Customer reviews</h2>
+      <div className="max-h-80 space-y-2 overflow-y-auto">
+        {list.map((r) => (
+          <p key={r.id} className="border-b border-amber-100 py-2 text-sm text-amber-950">
+            <b>{r.name}</b> <span className="text-orange-500">{'★'.repeat(r.stars)}</span>
+            {r.item && <span> · {r.item}</span>}<br />{r.message}
+          </p>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function Inbox({ role }) {
   const [rows, setRows] = useState([])
   const load = () => api.get('/admin/feedback').then((r) => setRows(r.data)).catch(() => {})

@@ -24,8 +24,11 @@ const FAVORITES_TAB = 'favorites'
 function App({ onStaffLogin }) {
   const [feedback, setFeedback] = useState(null)
   const [ratings, setRatings] = useState({})
+  const [reviews, setReviews] = useState([])
   useEffect(() => {
     if (!feedback) api.get('/feedback/ratings').then((r) => setRatings(r.data)).catch(() => {})
+    if (!feedback) api.get('/feedback/reviews', { params: { every: true } })
+      .then((r) => setReviews(r.data)).catch(() => {})
   }, [feedback])
   const { addLine, lines, itemCount, subtotal, clearCart } = useCart()
   const { ids: favoriteIds, isFavorite, toggle } = useFavorites()
@@ -313,6 +316,19 @@ function App({ onStaffLogin }) {
                   >
                     {ratings[item.id] ? `★ ${ratings[item.id][0]} (${ratings[item.id][1]})` : '☆ Rate this'}
                   </button>
+                  {reviews.filter((r) => r.item_id === item.id).slice(0, 2).map((r) => (
+                    <p key={r.id} className="break-words text-xs text-amber-900">
+                      <b>{r.name}</b> <span className="text-orange-500">{'★'.repeat(r.stars)}</span> {r.message}
+                    </p>
+                  ))}
+                  {ratings[item.id]?.[1] > 2 && (
+                    <button
+                      onClick={() => setFeedback({ kind: 'review', item })}
+                      className="text-xs font-semibold text-orange-700 underline"
+                    >
+                      See all reviews
+                    </button>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {item.variants.map((v) => {
                       const inCart = lines.find((l) => l.variantId === v.id)

@@ -50,7 +50,7 @@ def reviews(item_id: int | None = None, every: bool = False, db: Session = Depen
         q = q.filter(F.item_id == item_id)
     names = dict(db.query(models.Item.id, models.Item.name).all())
     return [{"id": r.id, "name": r.name, "stars": r.stars, "message": r.message,
-             "item": names.get(r.item_id)}
+             "item": names.get(r.item_id), "item_id": r.item_id}
             for r in q.order_by(F.id.desc()).limit(500)]
 
 

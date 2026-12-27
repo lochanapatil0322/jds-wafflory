@@ -30,14 +30,18 @@ export default function OfferBanner() {
       {shown.map((o) => (
         <div
           key={o.id}
-          className="relative rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 p-4 pr-10 shadow-lg"
+          className="relative flex items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 p-3 pr-10 shadow-lg"
         >
-          {o.image_url && <img src={o.image_url} alt={o.title} className="mx-auto mb-2 max-h-56 max-w-full rounded-xl object-contain" />}
-          <p className="text-lg font-extrabold text-white">🎉 {o.title}</p>
-          <p className="mt-1 text-sm font-semibold text-amber-950">{o.message}</p>
-          <p className="mt-1 text-xs font-semibold text-white/90">
-            Valid until {untilText(o.end_date)} 
-          </p>
+          {o.image_url && (
+            <img src={o.image_url} alt={o.title} className="h-24 w-24 shrink-0 rounded-xl bg-white object-cover sm:h-28 sm:w-28" />
+          )}
+          <div className="min-w-0 break-words">
+            <p className="text-lg font-extrabold text-white">🎉 {o.title}</p>
+            <p className="mt-1 text-sm font-semibold text-amber-950">{o.message}</p>
+            <p className="mt-1 text-xs font-semibold text-white/90">
+              Valid until {untilText(o.end_date)} · Mention it at the cart
+            </p>
+          </div>
           <button
             onClick={() => setHidden((h) => [...h, o.id])}
             aria-label="Close this offer"

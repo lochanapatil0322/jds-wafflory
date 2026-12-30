@@ -6,6 +6,7 @@ import App from './App.jsx'
 import TrackPage from './TrackPage.jsx'
 import AdminPage from './AdminPage.jsx'
 import { CartProvider } from './CartContext.jsx'
+import ReadyAlert from './ReadyAlert'
 import { AuthProvider, useAuth } from './AuthContext.jsx'
 import MyOrders from './MyOrders.jsx'
 
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
+          <ReadyAlert />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/track" element={<TrackPage />} />
